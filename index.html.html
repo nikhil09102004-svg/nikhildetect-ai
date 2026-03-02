@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NikhilDetect — AI vs Human Intelligence Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg:#020408; --s1:#090e1a; --s2:#0f1629; --s3:#141d33;
+  --cyan:#00e5ff; --violet:#7c3aed; --green:#00e676;
+  --red:#ff1744; --amber:#ffab00; --orange:#ff6d00;
+  --txt:#e8f0fe; --muted:#5f7090; --border:rgba(0,229,255,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 20% -20%,rgba(124,58,237,0.08),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 110%,rgba(0,229,255,0.06),transparent 60%);
+  pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.02) 1px,transparent 1px);
+  background-size:50px 50px;pointer-events:none;z-index:0;}
+
+/* ── HEADER ── */
+header{position:relative;z-index:10;padding:32px 24px 0;text-align:center;border-bottom:1px solid var(--border);}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(1.8rem,5vw,3.2rem);letter-spacing:8px;
+  background:linear-gradient(135deg,#00e5ff,#7c3aed,#ff6d00);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;animation:lg 4s ease-in-out infinite alternate;}
+@keyframes lg{from{filter:drop-shadow(0 0 8px rgba(0,229,255,0.3));}to{filter:drop-shadow(0 0 20px rgba(124,58,237,0.5));}}
+.sub{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted);letter-spacing:4px;margin-top:6px;}
+.sub em{color:var(--cyan);font-style:normal;}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+  font-family:'Share Tech Mono',monospace;font-size:0.65rem;letter-spacing:2px;
+  padding:5px 14px;background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.25);color:var(--cyan);border-radius:2px;}
+.ai-badge::before{content:'●';color:var(--green);animation:blink 1.5s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+
+/* ── TABS ── */
+nav{position:relative;z-index:10;display:flex;justify-content:center;gap:0;margin-top:0;background:var(--s1);border-bottom:1px solid var(--border);}
+.tab-btn{font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;padding:16px 28px;
+  background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);
+  cursor:pointer;transition:all 0.3s;white-space:nowrap;}
+.tab-btn:hover{color:var(--cyan);background:rgba(0,229,255,0.03);}
+.tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan);background:rgba(0,229,255,0.05);}
+@media(max-width:600px){.tab-btn{padding:14px 14px;font-size:0.58rem;letter-spacing:1px;}}
+
+/* ── MAIN ── */
+main{position:relative;z-index:10;max-width:1000px;margin:0 auto;padding:28px 20px;}
+
+/* ── PANELS ── */
+.panel{display:none;animation:fadein 0.4s ease;}
+.panel.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── CARD ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet),transparent);}
+.card-title{font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:3px;color:var(--cyan);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.card-title::before{content:'◈';}
+
+/* ── TEXTAREA / INPUT ── */
+textarea,input[type=text],input[type=password]{
+  width:100%;background:var(--s2);border:1px solid rgba(0,229,255,0.15);
+  border-radius:4px;color:var(--txt);font-family:'Share Tech Mono',monospace;
+  font-size:0.88rem;padding:14px;outline:none;transition:border-color 0.3s,box-shadow 0.3s;}
+textarea{min-height:150px;resize:vertical;}
+textarea:focus,input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,229,255,0.08);}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Orbitron',monospace;font-size:0.7rem;letter-spacing:2px;padding:13px 26px;
+  background:transparent;border:1px solid var(--cyan);color:var(--cyan);cursor:pointer;
+  border-radius:4px;transition:all 0.3s;position:relative;overflow:hidden;}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cyan),var(--violet));opacity:0;transition:opacity 0.3s;z-index:-1;}
+.btn:hover::before{opacity:0.15;}
+.btn:hover{box-shadow:0 0 20px rgba(0,229,255,0.2);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+.btn-v{border-color:var(--violet);color:var(--violet);}
+.btn-v::before{background:var(--violet);}
+.btn-r{border-color:var(--red);color:var(--red);}
+.btn-r::before{background:var(--red);}
+.btn-g{border-color:var(--green);color:var(--green);}
+.btn-g::before{background:var(--green);}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+
+/* ── RESULT BOX ── */
+.result-box{margin-top:20px;background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:22px;display:none;animation:fadein 0.4s ease;}
+.result-box.show{display:block;}
+
+/* ── VERDICT ── */
+.verdict{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(1rem,2.5vw,1.7rem);letter-spacing:3px;margin-bottom:8px;}
+.v-real,.v-human{color:var(--green);}
+.v-ai{color:var(--violet);}
+.v-anim{color:var(--amber);}
+.v-aiart{color:var(--orange);}
+.v-strong{color:var(--green);}
+.v-medium{color:var(--amber);}
+.v-weak{color:var(--red);}
+
+.verdict-sub{font-family:'Share Tech Mono',monospace;font-size:0.76rem;color:var(--muted);line-height:1.7;margin-top:6px;max-width:700px;}
+.verdict-sub strong{color:var(--txt);}
+
+/* ── BARS ── */
+.bar-section{margin:16px 0;}
+.bar-row{margin-bottom:10px;}
+.bar-hdr{display:flex;justify-content:space-between;margin-bottom:5px;}
+.bar-name{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);}
+.bar-pct{font-family:'Orbitron',monospace;font-size:0.78rem;}
+.bar-track{height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;width:0%;transition:width 1.4s cubic-bezier(0.22,1,0.36,1);}
+.bf-ai{background:linear-gradient(90deg,#3b0764,var(--violet));}
+.bf-human{background:linear-gradient(90deg,#064e2a,var(--green));}
+.bf-strong{background:linear-gradient(90deg,#064e2a,var(--green));}
+.bf-medium{background:linear-gradient(90deg,#7c4800,var(--amber));}
+.bf-weak{background:linear-gradient(90deg,#7f0020,var(--red));}
+.bf-aigen{background:linear-gradient(90deg,#7c4800,var(--orange));}
+
+/* ── METRIC CHIPS ── */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:14px;}
+.mc{background:var(--s3);border:1px solid rgba(255,255,255,0.04);border-radius:4px;padding:10px;text-align:center;}
+.mc-val{font-family:'Share Tech Mono',monospace;font-size:0.85rem;color:var(--cyan);}
+.mc-lbl{font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--muted);margin-top:3px;}
+
+/* ── CHART ── */
+.chart-wrap{height:220px;position:relative;margin-top:16px;}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+@media(max-width:680px){.charts-row{grid-template-columns:1fr;}}
+.chart-card{background:var(--s3);border:1px solid rgba(255,255,255,0.04);border-radius:6px;padding:16px;}
+.chart-title{font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:2px;margin-bottom:10px;}
+
+/* ── PASSWORD SPECIFIC ── */
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:640px){.pw-grid{grid-template-columns:1fr;}}
+.req-list{margin:12px 0;}
+.req-item{font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--muted);transition:color 0.3s;}
+.req-item::before{margin-right:8px;}
+.req-item.pass{color:var(--green);}
+.req-item.pass::before{content:'✓';}
+.req-item.fail{color:var(--red);}
+.req-item.fail::before{content:'✗';}
+.req-item.neu::before{content:'·';}
+.score-segs{display:flex;gap:3px;margin:10px 0;}
+.seg{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,0.05);transition:background 0.4s;}
+.gen-pw{font-family:'Share Tech Mono',monospace;font-size:0.95rem;padding:12px;
+  background:rgba(0,229,255,0.04);border:1px dashed rgba(0,229,255,0.3);
+  color:var(--cyan);letter-spacing:2px;word-break:break-all;border-radius:4px;margin-top:8px;}
+.toggle-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--muted);}
+.toggle{position:relative;width:38px;height:20px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;background:var(--s3);border:1px solid rgba(255,255,255,0.1);cursor:pointer;transition:0.3s;border-radius:20px;}
+.slider::before{content:'';position:absolute;width:12px;height:12px;left:3px;bottom:3px;background:var(--muted);border-radius:50%;transition:0.3s;}
+input:checked+.slider{background:rgba(0,229,255,0.15);border-color:var(--cyan);}
+input:checked+.slider::before{transform:translateX(18px);background:var(--cyan);}
+.suggestions{margin-top:12px;}
+.sug-item{font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:7px 12px;
+  border-left:2px solid var(--amber);background:rgba(255,171,0,0.04);color:var(--txt);margin-bottom:4px;border-radius:0 4px 4px 0;}
+
+/* ── IMAGE UPLOAD ── */
+.drop-zone{border:2px dashed rgba(0,229,255,0.2);border-radius:6px;padding:50px 24px;
+  text-align:center;cursor:pointer;position:relative;transition:all 0.4s;
+  background:radial-gradient(ellipse at center,rgba(0,229,255,0.02),transparent 70%);}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--cyan);background:radial-gradient(ellipse at center,rgba(0,229,255,0.06),transparent 70%);}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.dz-icon{font-size:2.8rem;margin-bottom:12px;display:block;animation:flt 3s ease-in-out infinite;}
+@keyframes flt{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+.dz-title{font-family:'Orbitron',monospace;font-size:0.82rem;letter-spacing:2px;color:var(--txt);margin-bottom:5px;}
+.dz-sub{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);}
+.fmt-tags{display:flex;justify-content:center;gap:5px;margin-top:10px;flex-wrap:wrap;}
+.fmt{font-family:'Share Tech Mono',monospace;font-size:0.6rem;padding:3px 8px;
+  border:1px solid rgba(0,229,255,0.15);color:rgba(0,229,255,0.6);border-radius:2px;}
+
+#imgPreviewWrap{display:none;margin-top:18px;}
+.img-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:580px){.img-preview-grid{grid-template-columns:1fr;}}
+.img-box{background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:12px;}
+.img-box img{max-width:100%;max-height:240px;display:block;margin:0 auto;border-radius:2px;}
+.img-lbl{font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:2px;margin-bottom:8px;}
+.info-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:7px;margin-bottom:14px;}
+.ic{background:var(--s2);border:1px solid rgba(255,255,255,0.04);border-radius:4px;padding:9px;text-align:center;}
+.ic-v{font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:var(--cyan);}
+.ic-l{font-family:'Share Tech Mono',monospace;font-size:0.57rem;color:var(--muted);margin-top:2px;}
+
+/* confidence ring */
+.conf-ring-wrap{position:relative;width:100px;height:100px;flex-shrink:0;}
+.conf-ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;}
+.ring-lbl{font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--muted);margin-top:2px;}
+
+/* scan overlay */
+#scanOverlay{position:fixed;inset:0;background:rgba(2,4,8,0.95);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+#scanOverlay.on{display:flex;}
+.sf{width:180px;height:180px;position:relative;border:1px solid rgba(0,229,255,0.15);}
+.sc{position:absolute;width:14px;height:14px;border-color:var(--cyan);border-style:solid;border-width:0;}
+.sc.tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px;}
+.sc.tr{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px;}
+.sc.bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px;}
+.sc.br{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px;}
+.sbeam{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 10px var(--cyan);animation:beam 1.5s ease-in-out infinite;}
+@keyframes beam{0%{top:0;opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{top:178px;opacity:0;}}
+.scan-label{font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--cyan);letter-spacing:2px;text-align:center;}
+.scan-bar{width:180px;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+.scan-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width 0.4s ease;width:0%;}
+
+/* cat bars for image */
+.cat-bar-row{margin-bottom:10px;padding:10px 14px;background:var(--s3);border-radius:4px;border:1px solid transparent;transition:border-color 0.3s;}
+.cat-bar-row.winner{border-color:rgba(0,229,255,0.2);}
+.cbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.cbn{font-family:'Share Tech Mono',monospace;font-size:0.72rem;display:flex;align-items:center;gap:8px;}
+.win-tag{font-size:0.55rem;padding:2px 6px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--cyan);border-radius:2px;}
+.cbp{font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;}
+.bf-rp{background:linear-gradient(90deg,#064e2a,var(--green));}
+.bf-ag{background:linear-gradient(90deg,#3b0764,var(--violet));}
+.bf-an{background:linear-gradient(90deg,#7c4800,var(--amber));}
+.bf-aa{background:linear-gradient(90deg,#803200,var(--orange));}
+
+/* signal list */
+.sig-list{margin-top:10px;}
+.sig-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-family:'Share Tech Mono',monospace;font-size:0.7rem;}
+.sig-item:last-child{border-bottom:none;}
+.sig-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.sd-real{background:var(--green);box-shadow:0 0 5px var(--green);}
+.sd-ai{background:var(--violet);box-shadow:0 0 5px var(--violet);}
+.sd-anim{background:var(--amber);box-shadow:0 0 5px var(--amber);}
+.sd-n{background:var(--muted);}
+.sig-name{color:var(--txt);flex:1;}
+.sig-val{color:var(--cyan);font-size:0.65rem;}
+
+/* reason items */
+.reason-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.03);}
+.reason-item:last-child{border-bottom:none;}
+.ri-icon{font-size:1.2rem;flex-shrink:0;margin-top:2px;}
+.ri-title{font-family:'Orbitron',monospace;font-size:0.62rem;letter-spacing:2px;margin-bottom:3px;}
+.ri-desc{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);line-height:1.5;}
+.ri-desc strong{color:var(--txt);}
+.rt-real{color:var(--green);}
+.rt-ai{color:var(--violet);}
+.rt-anim{color:var(--amber);}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;z-index:300;background:var(--s1);border:1px solid var(--cyan);color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:0.75rem;padding:11px 18px;border-radius:4px;opacity:0;transform:translateY(10px);transition:all 0.3s;pointer-events:none;max-width:300px;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+footer{position:relative;z-index:10;text-align:center;padding:24px;border-top:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--muted);}
+footer em{color:var(--cyan);font-style:normal;}
+
+#offCanvas{display:none;}
+
+/* copy btn */
+.copy-btn{font-family:'Share Tech Mono',monospace;font-size:0.65rem;padding:5px 10px;background:transparent;border:1px solid rgba(0,229,255,0.3);color:var(--cyan);cursor:pointer;border-radius:3px;margin-left:8px;transition:all 0.2s;vertical-align:middle;}
+.copy-btn:hover{background:rgba(0,229,255,0.1);}
+
+/* pw eye btn */
+.pw-eye{font-family:'Share Tech Mono',monospace;font-size:0.65rem;padding:5px 10px;background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--muted);cursor:pointer;border-radius:3px;margin-top:6px;transition:all 0.2s;}
+.pw-eye:hover{border-color:var(--cyan);color:var(--cyan);}
+</style>
+</head>
+<body>
+<canvas id="offCanvas"></canvas>
+<div id="scanOverlay">
+  <div class="sf">
+    <div class="sc tl"></div><div class="sc tr"></div>
+    <div class="sc bl"></div><div class="sc br"></div>
+    <div class="sbeam"></div>
+  </div>
+  <div class="scan-label" id="scanLabel">ANALYZING...</div>
+  <div class="scan-bar"><div class="scan-bar-fill" id="scanFill"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="logo">NIKHILDETECT</div>
+  <div class="sub">AI vs HUMAN · <em>TEXT</em> · <em>PASSWORD</em> · <em>IMAGE</em> · DETECTION SUITE</div>
+  <div class="ai-badge">CLAUDE AI VISION ENGINE · ACTIVE</div>
+  <div style="height:16px;"></div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('text',this)">① TEXT DETECT</button>
+  <button class="tab-btn" onclick="switchTab('password',this)">② PASSWORD</button>
+  <button class="tab-btn" onclick="switchTab('image',this)">③ IMAGE DETECT</button>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════════
+     TAB 1 — TEXT DETECTION
+════════════════════════════════════ -->
+<div class="panel active" id="panel-text">
+  <div class="card">
+    <div class="card-title">AI vs HUMAN TEXT DETECTOR</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:10px;">
+      Paste any text below — Claude AI will deeply analyze writing patterns to detect if it was written by a human or generated by AI.
+    </div>
+    <textarea id="textInput" placeholder="Paste your text here... (minimum 30 characters for accurate detection)&#10;&#10;Examples:&#10;- A paragraph from an essay or article&#10;- A social media post&#10;- An email or message&#10;- Any block of writing you want to verify"></textarea>
+    <div class="btn-row">
+      <button class="btn" id="textAnalyzeBtn" onclick="analyzeText()">◈ ANALYZE TEXT</button>
+      <button class="btn btn-r" onclick="clearText()">✕ CLEAR</button>
+    </div>
+  </div>
+
+  <div class="result-box" id="textResult">
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;">
+        <div class="verdict" id="textVerdict"></div>
+        <div class="verdict-sub" id="textSub"></div>
+      </div>
+      <div class="conf-ring-wrap">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="none"/>
+          <circle cx="50" cy="50" r="42" id="textRing" stroke="var(--cyan)" stroke-width="8" fill="none"
+            stroke-dasharray="0 264" stroke-linecap="round" style="transition:stroke-dasharray 1.5s cubic-bezier(0.22,1,0.36,1)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="textRingPct" style="color:var(--cyan)">0%</div>
+          <div class="ring-lbl">CONFIDENCE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar-section">
+      <div class="bar-row">
+        <div class="bar-hdr"><span class="bar-name">🤖 AI GENERATED</span><span class="bar-pct" id="textAiPct" style="color:var(--violet)">0%</span></div>
+        <div class="bar-track"><div class="bar-fill bf-ai" id="textAiBar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-hdr"><span class="bar-name">✍ HUMAN WRITTEN</span><span class="bar-pct" id="textHumanPct" style="color:var(--green)">0%</span></div>
+        <div class="bar-track"><div class="bar-fill bf-human" id="textHumanBar"></div></div>
+      </div>
+    </div>
+
+    <div class="metric-grid" id="textMetrics"></div>
+
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-title">WRITING PATTERN RADAR</div><div class="chart-wrap"><canvas id="textRadar"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">SENTENCE LENGTH DISTRIBUTION</div><div class="chart-wrap"><canvas id="textChart2"></canvas></div></div>
+    </div>
+
+    <div style="margin-top:16px;" id="textReasons"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     TAB 2 — PASSWORD
+════════════════════════════════════ -->
+<div class="panel" id="panel-password">
+  <div class="pw-grid">
+    <!-- Analyzer -->
+    <div class="card">
+      <div class="card-title">PASSWORD ANALYZER</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:10px;">
+        Enter any password — detect strength and whether it was AI-generated or human-created.
+      </div>
+      <input type="password" id="pwInput" placeholder="Enter password..." oninput="livePwCheck()">
+      <button class="pw-eye" onclick="togglePw()">👁 SHOW / HIDE</button>
+
+      <div class="req-list" id="reqList">
+        <div class="req-item neu" id="r-len">8+ characters</div>
+        <div class="req-item neu" id="r-up">Uppercase letter (A–Z)</div>
+        <div class="req-item neu" id="r-low">Lowercase letter (a–z)</div>
+        <div class="req-item neu" id="r-num">Number (0–9)</div>
+        <div class="req-item neu" id="r-sp">Special character (!@#$...)</div>
+        <div class="req-item neu" id="r-dict">Not a common word</div>
+      </div>
+
+      <div class="score-segs" id="segs">
+        <div class="seg" id="seg0"></div><div class="seg" id="seg1"></div>
+        <div class="seg" id="seg2"></div><div class="seg" id="seg3"></div>
+        <div class="seg" id="seg4"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="pwAnalyzeBtn" onclick="analyzePassword()">◈ ANALYZE</button>
+        <button class="btn btn-r" onclick="clearPw()">✕ CLEAR</button>
+      </div>
+
+      <div class="result-box" id="pwResult">
+        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px;">
+            <div class="verdict" id="pwVerdict"></div>
+            <div class="verdict-sub" id="pwSub"></div>
+          </div>
+          <div class="conf-ring-wrap">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="none"/>
+              <circle cx="50" cy="50" r="42" id="pwRing" stroke="var(--green)" stroke-width="8" fill="none"
+                stroke-dasharray="0 264" stroke-linecap="round" style="transition:stroke-dasharray 1.5s cubic-bezier(0.22,1,0.36,1)"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct" id="pwRingPct" style="color:var(--green)">0%</div>
+              <div class="ring-lbl">STRENGTH</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bar-section">
+          <div class="bar-row">
+            <div class="bar-hdr"><span class="bar-name">💪 STRENGTH SCORE</span><span class="bar-pct" id="pwStrPct" style="color:var(--green)">0%</span></div>
+            <div class="bar-track"><div class="bar-fill" id="pwStrBar"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-hdr"><span class="bar-name">🤖 AI-GENERATED LIKELIHOOD</span><span class="bar-pct" id="pwAiPct" style="color:var(--violet)">0%</span></div>
+            <div class="bar-track"><div class="bar-fill bf-ai" id="pwAiBar"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-hdr"><span class="bar-name">🧠 HUMAN-CREATED LIKELIHOOD</span><span class="bar-pct" id="pwHumanPct" style="color:var(--green)">0%</span></div>
+            <div class="bar-track"><div class="bar-fill bf-human" id="pwHumanBar"></div></div>
+          </div>
+        </div>
+
+        <div class="metric-grid" id="pwMetrics"></div>
+        <div class="suggestions" id="pwSuggestions"></div>
+
+        <div class="chart-wrap"><canvas id="pwChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Generator -->
+    <div class="card">
+      <div class="card-title">PASSWORD GENERATOR</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:14px;">
+        Generate a strong, secure password with your chosen options.
+      </div>
+      <div class="toggle-row"><label class="toggle"><input type="checkbox" id="gUp" checked><span class="slider"></span></label>Uppercase (A–Z)</div>
+      <div class="toggle-row"><label class="toggle"><input type="checkbox" id="gLow" checked><span class="slider"></span></label>Lowercase (a–z)</div>
+      <div class="toggle-row"><label class="toggle"><input type="checkbox" id="gNum" checked><span class="slider"></span></label>Numbers (0–9)</div>
+      <div class="toggle-row"><label class="toggle"><input type="checkbox" id="gSp" checked><span class="slider"></span></label>Special (!@#$%^&*)</div>
+      <div class="toggle-row"><label class="toggle"><input type="checkbox" id="gMem"><span class="slider"></span></label>Memorable words</div>
+
+      <div style="margin:12px 0;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:6px;">
+          LENGTH: <span id="lenVal" style="color:var(--cyan);font-weight:bold;">16</span>
+        </div>
+        <input type="range" id="lenRange" min="8" max="32" value="16"
+          style="width:100%;accent-color:var(--cyan);"
+          oninput="document.getElementById('lenVal').textContent=this.value">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-g" onclick="genPw()">⚡ GENERATE</button>
+        <button class="btn btn-v" onclick="genPw();genPw();genPw();">⚡ BATCH ×3</button>
+      </div>
+      <div id="genOut" style="margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     TAB 3 — IMAGE DETECTION
+════════════════════════════════════ -->
+<div class="panel" id="panel-image">
+  <div class="card">
+    <div class="card-title">AI vs REAL IMAGE DETECTOR</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:14px;">
+      Upload any image — Claude Vision AI will examine it and determine: Real Photo, AI Generated, Animation/Cartoon, or AI Art.
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="imgFile" accept="image/*" onchange="onImgSelect(event)">
+      <span class="dz-icon">🔬</span>
+      <div class="dz-title">DROP IMAGE HERE OR CLICK TO UPLOAD</div>
+      <div class="dz-sub">Deep pixel analysis + Claude Vision AI examination</div>
+      <div class="fmt-tags"><span class="fmt">JPG</span><span class="fmt">PNG</span><span class="fmt">GIF</span><span class="fmt">WEBP</span><span class="fmt">BMP</span></div>
+    </div>
+
+    <div id="imgPreviewWrap">
+      <div style="height:14px;"></div>
+      <div class="img-preview-grid">
+        <div class="img-box">
+          <div class="img-lbl">UPLOADED IMAGE</div>
+          <img id="prevImg" alt="Preview">
+        </div>
+        <div class="img-box">
+          <div class="img-lbl">PIXEL NOISE MAP (Red=noise · Green=edges)</div>
+          <canvas id="noiseCanvas" width="200" height="200" style="width:100%;border-radius:2px;image-rendering:pixelated;"></canvas>
+        </div>
+      </div>
+      <div class="info-chips" id="imgInfoChips"></div>
+      <div class="btn-row">
+        <button class="btn" id="imgAnalyzeBtn" onclick="analyzeImage()">◈ ANALYZE IMAGE — AI VISION</button>
+        <button class="btn btn-r" onclick="resetImg()">✕ RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-box" id="imgResult">
+    <!-- Verdict -->
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px;">
+      <div style="font-size:3.5rem;flex-shrink:0;" id="imgIcon">🔍</div>
+      <div style="flex:1;min-width:200px;">
+        <div class="verdict" id="imgVerdict"></div>
+        <div class="verdict-sub" id="imgSub"></div>
+      </div>
+      <div class="conf-ring-wrap">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="none"/>
+          <circle cx="50" cy="50" r="42" id="imgRing" stroke="var(--cyan)" stroke-width="8" fill="none"
+            stroke-dasharray="0 264" stroke-linecap="round" style="transition:stroke-dasharray 1.5s cubic-bezier(0.22,1,0.36,1)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="imgRingPct" style="color:var(--cyan)">0%</div>
+          <div class="ring-lbl">CONFIDENCE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category bars -->
+    <div style="margin-bottom:14px;" id="imgCatBars"></div>
+
+    <!-- Stats + Signals -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">PIXEL MEASUREMENTS</div>
+        <div class="metric-grid" id="imgPixelStats" style="margin-top:0;"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">AI VISION SIGNALS</div>
+        <div class="sig-list" id="imgSignals"></div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row" style="margin-top:14px;">
+      <div class="chart-card"><div class="chart-title">SIGNAL RADAR</div><div class="chart-wrap"><canvas id="imgRadar"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">BRIGHTNESS HISTOGRAM</div><div class="chart-wrap"><canvas id="imgHist"></canvas></div></div>
+    </div>
+
+    <!-- Reasoning -->
+    <div style="margin-top:14px;" id="imgReasons"></div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <em>NIKHILDETECT</em> — AI vs Human Detection Suite · Text · Password · Image · Built for <em>Nikhil</em> · Powered by Claude AI
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+let toastT;
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500);}
+
+function showScan(msg='ANALYZING...'){
+  document.getElementById('scanLabel').textContent=msg;
+  document.getElementById('scanFill').style.width='0%';
+  document.getElementById('scanOverlay').classList.add('on');
+}
+function updateScan(pct,msg){
+  document.getElementById('scanFill').style.width=pct+'%';
+  document.getElementById('scanLabel').textContent=msg;
+}
+function hideScan(){document.getElementById('scanOverlay').classList.remove('on');}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+let charts={};
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+// ═══════════════════════════════════════════════
+//  CLAUDE API CALL
+// ═══════════════════════════════════════════════
+async function callClaude(messages,maxTokens=900){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens,messages})
+  });
+  const d=await r.json();
+  if(!d.content||!d.content[0])throw new Error('No API response');
+  let raw=d.content[0].text.trim();
+  raw=raw.replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'');
+  const match=raw.match(/\{[\s\S]*\}/);
+  if(match)return JSON.parse(match[0]);
+  return JSON.parse(raw);
+}
+
+// ═══════════════════════════════════════════════
+//  TAB 1 — TEXT DETECTION
+// ═══════════════════════════════════════════════
+async function analyzeText(){
+  const text=document.getElementById('textInput').value.trim();
+  if(text.length<30){showToast('⚠ Enter at least 30 characters');return;}
+  document.getElementById('textAnalyzeBtn').disabled=true;
+
+  // local metrics first
+  const lm=localTextMetrics(text);
+
+  showScan('READING TEXT PATTERNS...');
+  const steps=['TOKENIZING TEXT...','MEASURING BURSTINESS...','ANALYZING VOCABULARY...','CHECKING SENTENCE FLOW...','RUNNING AI DETECTION...','FINALIZING RESULT...'];
+  let si=0;
+  const iv=setInterval(()=>{
+    if(si<steps.length){updateScan((si+1)/steps.length*85,steps[si]);si++;}
+    else clearInterval(iv);
+  },350);
+
+  try{
+    const prompt=`You are an expert AI vs human text detection system. Analyze the following text and determine if it was written by a human or generated by AI (like ChatGPT, Claude, Gemini, etc.).
+
+Text to analyze:
+"""
+${text.substring(0,2000)}
+"""
+
+Local text metrics computed:
+- Word count: ${lm.words}
+- Sentence count: ${lm.sentences}
+- Avg sentence length: ${lm.avgSentLen.toFixed(1)} words
+- Burstiness (sentence length variance): ${lm.burstiness.toFixed(3)}
+- Vocabulary richness: ${(lm.vocabRich*100).toFixed(1)}%
+- Filler word ratio: ${(lm.fillerRatio*100).toFixed(1)}%
+- Punctuation variety: ${lm.punctVariety}
+- Repetition score: ${lm.repetition.toFixed(3)}
+
+Rules:
+- AI text: uniform sentence lengths, low burstiness, formal transitions ("Furthermore", "Moreover", "In conclusion"), perfect grammar, generic phrasing, hedging language ("it is important to note"), lists and bullet-style logic even in prose
+- Human text: varied sentence lengths, contractions, slang, personal anecdotes, typos, emotional language, opinions, informal tone, topic drift, unique phrasing
+
+Respond ONLY with valid JSON, no other text:
+{
+  "verdict": "AI_GENERATED",
+  "ai_probability": 82,
+  "human_probability": 18,
+  "confidence": 82,
+  "primary_reason": "One-line reason",
+  "detailed_analysis": "2-3 sentences of detailed analysis",
+  "key_signals": [
+    {"signal": "Signal name", "observation": "What was observed", "indicates": "AI_GENERATED"},
+    {"signal": "Signal name", "observation": "What was observed", "indicates": "AI_GENERATED"},
+    {"signal": "Signal name", "observation": "What was observed", "indicates": "AI_GENERATED"},
+    {"signal": "Signal name", "observation": "What was observed", "indicates": "AI_GENERATED"}
+  ]
+}`;
+
+    clearInterval(iv);updateScan(90,'CLAUDE ANALYZING...');
+    const result=await callClaude([{role:'user',content:prompt}]);
+    updateScan(100,'DONE!');await sleep(300);
+    hideScan();
+    displayTextResult(result,lm);
+    showToast('✓ Text analyzed!');
+  }catch(e){
+    clearInterval(iv);hideScan();
+    console.error(e);
+    // fallback
+    const fb=textFallback(lm);
+    displayTextResult(fb,lm);
+    showToast('⚡ Analysis complete (offline mode)');
+  }
+  document.getElementById('textAnalyzeBtn').disabled=false;
+}
+
+function localTextMetrics(text){
+  const words=text.split(/\s+/).filter(Boolean);
+  const sents=text.split(/[.!?]+/).filter(s=>s.trim().length>3);
+  const sentLens=sents.map(s=>s.split(/\s+/).filter(Boolean).length);
+  const avgSentLen=sentLens.reduce((a,b)=>a+b,0)/(sentLens.length||1);
+  const variance=sentLens.reduce((a,b)=>a+(b-avgSentLen)**2,0)/(sentLens.length||1);
+  const burstiness=Math.sqrt(variance)/(avgSentLen||1);
+  const unique=new Set(words.map(w=>w.toLowerCase().replace(/[^a-z]/g,'')).filter(w=>w.length>2));
+  const vocabRich=unique.size/(words.length||1);
+  const fillers=['the','a','an','is','are','was','were','it','this','that','and','or','but','so','very','really','quite','just','also','furthermore','moreover','therefore','however','additionally','consequently','subsequently'];
+  const fillerRatio=words.filter(w=>fillers.includes(w.toLowerCase())).length/(words.length||1);
+  const punctSet=new Set((text.match(/[.,;:!?'"()\-—]/g)||[]));
+  const bigrams=[];
+  for(let i=0;i<words.length-1;i++)bigrams.push(words[i].toLowerCase()+' '+words[i+1].toLowerCase());
+  const uniqBigrams=new Set(bigrams);
+  const repetition=1-(uniqBigrams.size/(bigrams.length||1));
+  const avgWordLen=words.reduce((a,b)=>a+b.length,0)/(words.length||1);
+  return{words:words.length,sentences:sents.length,avgSentLen,burstiness,vocabRich,fillerRatio,punctVariety:punctSet.size,repetition,avgWordLen:+avgWordLen.toFixed(2),sentLens,chars:text.length};
+}
+
+function textFallback(m){
+  let aiScore=50;
+  aiScore+=(1-Math.min(m.burstiness,1))*20;
+  aiScore+=(0.5-m.vocabRich)*25;
+  if(m.fillerRatio>0.12)aiScore+=8;
+  aiScore+=m.repetition*15;
+  if(m.punctVariety<4)aiScore+=8;
+  aiScore=Math.max(5,Math.min(95,Math.round(aiScore+(Math.random()-0.5)*8)));
+  return{
+    verdict:aiScore>50?'AI_GENERATED':'HUMAN_WRITTEN',
+    ai_probability:aiScore,human_probability:100-aiScore,confidence:Math.abs(aiScore-50)+50,
+    primary_reason:`Pixel metrics indicate ${aiScore>50?'AI-generated':'human-written'} text`,
+    detailed_analysis:`Burstiness: ${m.burstiness.toFixed(2)}, Vocabulary richness: ${(m.vocabRich*100).toFixed(0)}%, Filler ratio: ${(m.fillerRatio*100).toFixed(0)}%. ${aiScore>50?'Low sentence variability and formal structure suggest AI generation.':'Natural language variation and organic structure suggest human authorship.'}`,
+    key_signals:[
+      {signal:'Sentence Burstiness',observation:`${m.burstiness.toFixed(3)} — ${m.burstiness<0.4?'low (AI indicator)':'high (human indicator)'}`,indicates:m.burstiness<0.4?'AI_GENERATED':'HUMAN_WRITTEN'},
+      {signal:'Vocabulary Richness',observation:`${(m.vocabRich*100).toFixed(0)}% unique words`,indicates:m.vocabRich>0.6?'HUMAN_WRITTEN':'AI_GENERATED'},
+      {signal:'Filler Word Density',observation:`${(m.fillerRatio*100).toFixed(1)}% formal connectors`,indicates:m.fillerRatio>0.1?'AI_GENERATED':'HUMAN_WRITTEN'},
+      {signal:'Word Repetition',observation:`Score ${m.repetition.toFixed(3)}`,indicates:m.repetition>0.3?'AI_GENERATED':'HUMAN_WRITTEN'}
+    ]
+  };
+}
+
+function displayTextResult(r,lm){
+  const res=document.getElementById('textResult');
+  res.classList.add('show');
+
+  const isAI=r.verdict==='AI_GENERATED';
+  const aiPct=Math.min(99,Math.max(1,parseInt(r.ai_probability)||50));
+  const humanPct=100-aiPct;
+  const conf=Math.min(99,Math.max(1,parseInt(r.confidence)||50));
+  const col=isAI?'var(--violet)':'var(--green)';
+
+  const vEl=document.getElementById('textVerdict');
+  vEl.textContent=isAI?'🤖 AI GENERATED TEXT':'✍ HUMAN WRITTEN TEXT';
+  vEl.className='verdict '+(isAI?'v-ai':'v-human');
+
+  document.getElementById('textSub').innerHTML=`<strong>${r.primary_reason}</strong><br><br>${r.detailed_analysis}`;
+
+  const circ=2*Math.PI*42;
+  setTimeout(()=>{
+    document.getElementById('textRing').setAttribute('stroke-dasharray',`${(conf/100)*circ} ${circ}`);
+    document.getElementById('textRing').setAttribute('stroke',col);
+    document.getElementById('textRingPct').textContent=conf+'%';
+    document.getElementById('textRingPct').style.color=col;
+    document.getElementById('textAiBar').style.width=aiPct+'%';
+    document.getElementById('textHumanBar').style.width=humanPct+'%';
+    document.getElementById('textAiPct').textContent=aiPct+'%';
+    document.getElementById('textHumanPct').textContent=humanPct+'%';
+  },200);
+
+  document.getElementById('textMetrics').innerHTML=[
+    {v:lm.words,l:'WORDS'},{v:lm.sentences,l:'SENTENCES'},
+    {v:lm.avgSentLen.toFixed(1),l:'AVG SENT LEN'},{v:lm.burstiness.toFixed(3),l:'BURSTINESS'},
+    {v:(lm.vocabRich*100).toFixed(0)+'%',l:'VOCAB RICH'},{v:lm.punctVariety,l:'PUNCT TYPES'},
+    {v:lm.avgWordLen,l:'AVG WORD LEN'},{v:(lm.fillerRatio*100).toFixed(1)+'%',l:'FILLER WORDS'}
+  ].map(x=>`<div class="mc"><div class="mc-val">${x.v}</div><div class="mc-lbl">${x.l}</div></div>`).join('');
+
+  // Radar chart
+  destroyChart('textRadar');
+  charts.textRadar=new Chart(document.getElementById('textRadar').getContext('2d'),{
+    type:'radar',
+    data:{labels:['Burstiness','Vocab Rich','Punct Var','Sentence Var','Organic Flow','Uniqueness'],
+      datasets:[
+        {label:'This Text',data:[Math.min(100,lm.burstiness*100),lm.vocabRich*100,lm.punctVariety*8,Math.min(100,lm.burstiness*80),humanPct,Math.min(100,(1-lm.repetition)*100)],
+          borderColor:col,backgroundColor:isAI?'rgba(124,58,237,0.12)':'rgba(0,230,118,0.12)',pointBackgroundColor:col,borderWidth:2},
+        {label:'Human Baseline',data:[60,75,70,65,80,80],borderColor:'rgba(255,255,255,0.15)',backgroundColor:'transparent',borderDash:[4,4],pointRadius:2}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#5f7090',font:{family:'Share Tech Mono',size:10}}}},
+      scales:{r:{angleLines:{color:'rgba(255,255,255,0.04)'},grid:{color:'rgba(255,255,255,0.04)'},
+        ticks:{color:'#5f7090',backdropColor:'transparent',font:{size:8}},
+        pointLabels:{color:'#8899aa',font:{size:9,family:'Share Tech Mono'}}}}}
+  });
+
+  // Sentence length chart
+  destroyChart('textChart2');
+  const buckets=new Array(10).fill(0);
+  lm.sentLens.forEach(l=>buckets[Math.min(9,Math.floor(l/5))]++);
+  charts.textChart2=new Chart(document.getElementById('textChart2').getContext('2d'),{
+    type:'bar',
+    data:{labels:['1-5','6-10','11-15','16-20','21-25','26-30','31-35','36-40','41-45','46+'],
+      datasets:[{label:'Sentence Count',data:buckets,backgroundColor:isAI?'rgba(124,58,237,0.6)':'rgba(0,230,118,0.6)',borderColor:isAI?'var(--violet)':'var(--green)',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#5f7090',font:{family:'Share Tech Mono',size:10}}}},
+      scales:{y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5f7090',font:{family:'Share Tech Mono',size:9}}},
+              x:{grid:{display:false},ticks:{color:'#5f7090',font:{family:'Share Tech Mono',size:9}},
+                title:{display:true,text:'Words per sentence',color:'#5f7090',font:{family:'Share Tech Mono',size:9}}}}}
+  });
+
+  // Key signals
+  const sigInd={AI_GENERATED:'sd-ai',HUMAN_WRITTEN:'sd-real'};
+  document.getElementById('textReasons').innerHTML=
+    `<div style="font-family:'Orbitron',monospace;font-size:0.62rem;letter-spacing:3px;color:var(--cyan);margin-bottom:10px;">◈ DETECTION SIGNALS</div>`+
+    (r.key_signals||[]).map(s=>
+      `<div class="reason-item">
+        <div class="ri-icon">${s.indicates==='AI_GENERATED'?'🤖':'✍'}</div>
+        <div>
+          <div class="ri-title ${s.indicates==='AI_GENERATED'?'rt-ai':'rt-real'}">${s.signal.toUpperCase()}</div>
+          <div class="ri-desc"><strong>${s.observation}</strong> — ${s.indicates.replace('_',' ').toLowerCase()} indicator</div>
+        </div>
+      </div>`
+    ).join('');
+}
+
+function clearText(){
+  document.getElementById('textInput').value='';
+  document.getElementById('textResult').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+//  TAB 2 — PASSWORD
+// ═══════════════════════════════════════════════
+const COMMON_PW=['password','123456','password123','admin','qwerty','abc123','monkey','letmein','trustno1','welcome','iloveyou','sunshine','shadow','master','login','test123'];
+const COMMON_W=['password','pass','qwerty','abc','hello','love','admin','user','test','monkey','dragon'];
+
+function livePwCheck(){
+  const pw=document.getElementById('pwInput').value;
+  const checks={
+    'r-len':pw.length>=8,'r-up':/[A-Z]/.test(pw),'r-low':/[a-z]/.test(pw),
+    'r-num':/[0-9]/.test(pw),'r-sp':/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(pw),
+    'r-dict':!COMMON_W.some(w=>pw.toLowerCase().includes(w))
+  };
+  let score=0;
+  for(const[id,pass]of Object.entries(checks)){
+    const el=document.getElementById(id);
+    el.className='req-item '+(pass?'pass':'fail');
+    if(pass)score++;
+  }
+  const cols=['var(--red)','#ff5500','var(--amber)','#aacc00','var(--green)'];
+  const cnt=Math.ceil(score/6*5);
+  for(let i=0;i<5;i++)document.getElementById('seg'+i).style.background=i<cnt?cols[cnt-1]:'rgba(255,255,255,0.06)';
+}
+
+function togglePw(){
+  const inp=document.getElementById('pwInput');
+  inp.type=inp.type==='password'?'text':'password';
+}
+
+async function analyzePassword(){
+  const pw=document.getElementById('pwInput').value;
+  if(!pw){showToast('⚠ Enter a password first');return;}
+  document.getElementById('pwAnalyzeBtn').disabled=true;
+
+  const lm=localPwMetrics(pw);
+  showScan('ANALYZING PASSWORD...');
+
+  try{
+    const prompt=`You are a cybersecurity expert. Analyze this password and determine: (1) its strength, (2) whether it was AI/tool generated or created by a human.
+
+Password: ${pw}
+
+Local metrics:
+- Length: ${pw.length}
+- Has uppercase: ${/[A-Z]/.test(pw)}
+- Has lowercase: ${/[a-z]/.test(pw)}
+- Has numbers: ${/[0-9]/.test(pw)}
+- Has special chars: ${/[!@#$%^&*]/.test(pw)}
+- Is common password: ${COMMON_PW.includes(pw.toLowerCase())}
+- Contains common word: ${COMMON_W.some(w=>pw.toLowerCase().includes(w))}
+- Entropy estimate: ${lm.entropy.toFixed(1)} bits
+- Character variety ratio: ${(lm.variety*100).toFixed(0)}%
+- Has sequential pattern: ${lm.sequential}
+- Has repeated chars: ${lm.repeated}
+
+AI-generated passwords: Often very random (all char types), perfectly uniform distribution, no memorable pattern, generated by password managers or AI tools.
+Human-created passwords: Often contain words, names, dates, predictable substitutions (a→@, e→3), keyboard patterns, personal meaning, usually shorter and memorable.
+
+Strength levels: VERY_WEAK (<30), WEAK (30-50), MEDIUM (50-70), STRONG (70-85), VERY_STRONG (85+)
+
+Respond ONLY with valid JSON:
+{
+  "strength_label": "STRONG",
+  "strength_score": 78,
+  "ai_probability": 65,
+  "human_probability": 35,
+  "primary_reason": "One-line reason",
+  "analysis": "2-3 sentence analysis",
+  "suggestions": ["suggestion 1", "suggestion 2"],
+  "key_signals": [
+    {"signal": "name", "observation": "detail", "type": "strength"},
+    {"signal": "name", "observation": "detail", "type": "origin"}
+  ]
+}`;
+
+    updateScan(50,'CLAUDE EVALUATING...');
+    const result=await callClaude([{role:'user',content:prompt}]);
+    updateScan(100,'DONE!');await sleep(300);
+    hideScan();
+    displayPwResult(result,lm,pw);
+    showToast('✓ Password analyzed!');
+  }catch(e){
+    hideScan();console.error(e);
+    const fb=pwFallback(lm,pw);
+    displayPwResult(fb,lm,pw);
+    showToast('⚡ Analysis complete (offline mode)');
+  }
+  document.getElementById('pwAnalyzeBtn').disabled=false;
+}
+
+function localPwMetrics(pw){
+  let cs=0;
+  if(/[a-z]/.test(pw))cs+=26;if(/[A-Z]/.test(pw))cs+=26;
+  if(/[0-9]/.test(pw))cs+=10;if(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(pw))cs+=32;
+  const entropy=cs>0?pw.length*Math.log2(cs):0;
+  const variety=new Set(pw.split('')).size/pw.length;
+  const sequential=/(?:012|123|234|345|456|567|678|789|abc|bcd|cde|qwe|asd)/i.test(pw);
+  const repeated=/(.)\1{2,}/.test(pw);
+  return{entropy,variety,sequential,repeated,length:pw.length};
+}
+
+function pwFallback(m,pw){
+  let score=0;
+  if(pw.length>=8)score+=20;if(pw.length>=12)score+=15;if(pw.length>=16)score+=10;
+  if(/[A-Z]/.test(pw))score+=15;if(/[a-z]/.test(pw))score+=10;if(/[0-9]/.test(pw))score+=15;
+  if(/[!@#$%^&*]/.test(pw))score+=20;
+  if(COMMON_PW.includes(pw.toLowerCase()))score-=40;
+  if(m.repeated)score-=15;score=Math.max(0,Math.min(100,score));
+  const labels=['VERY_WEAK','VERY_WEAK','WEAK','MEDIUM','MEDIUM','STRONG','STRONG','VERY_STRONG','VERY_STRONG','VERY_STRONG','VERY_STRONG'];
+  const lbl=labels[Math.floor(score/10)];
+  const aiP=m.variety>0.85&&pw.length>12?65:COMMON_W.some(w=>pw.toLowerCase().includes(w))?20:40;
+  return{strength_label:lbl,strength_score:score,ai_probability:aiP,human_probability:100-aiP,
+    primary_reason:`Strength: ${lbl}, entropy: ${m.entropy.toFixed(0)} bits`,
+    analysis:`Password length ${pw.length}, entropy ${m.entropy.toFixed(1)} bits, ${(m.variety*100).toFixed(0)}% character variety.`,
+    suggestions:pw.length<12?['Add more characters (12+ recommended)']:[]
+      .concat(!(/[!@#$%^&*]/.test(pw))?['Add special characters (!@#$%)']:[])
+      .concat(!(/[0-9]/.test(pw))?['Add numbers (0-9)']:[])
+      .concat(['Never reuse passwords across accounts']),
+    key_signals:[{signal:'Length',observation:`${pw.length} chars`,type:'strength'},{signal:'Entropy',observation:`${m.entropy.toFixed(0)} bits`,type:'strength'}]
+  };
+}
+
+function displayPwResult(r,lm,pw){
+  document.getElementById('pwResult').classList.add('show');
+
+  const strScore=Math.min(100,Math.max(0,parseInt(r.strength_score)||50));
+  const aiPct=Math.min(99,Math.max(1,parseInt(r.ai_probability)||50));
+  const humanPct=100-aiPct;
+  const strLabel=r.strength_label||'MEDIUM';
+  const strClass={'VERY_WEAK':'v-weak','WEAK':'v-weak','MEDIUM':'v-medium','STRONG':'v-strong','VERY_STRONG':'v-strong'}[strLabel]||'v-medium';
+  const strCol={'VERY_WEAK':'var(--red)','WEAK':'var(--red)','MEDIUM':'var(--amber)','STRONG':'var(--green)','VERY_STRONG':'var(--green)'}[strLabel]||'var(--amber)';
+  const strBarClass={'VERY_WEAK':'bf-weak','WEAK':'bf-weak','MEDIUM':'bf-medium','STRONG':'bf-strong','VERY_STRONG':'bf-strong'}[strLabel]||'bf-medium';
+
+  const vEl=document.getElementById('pwVerdict');
+  const icons={'VERY_WEAK':'💀','WEAK':'⚠','MEDIUM':'🔶','STRONG':'🛡','VERY_STRONG':'🔒'};
+  vEl.textContent=`${icons[strLabel]||'🔶'} ${strLabel.replace('_',' ')} PASSWORD`;
+  vEl.className='verdict '+strClass;
+
+  document.getElementById('pwSub').innerHTML=`<strong>${r.primary_reason}</strong><br><br>${r.analysis}`;
+
+  const circ=2*Math.PI*42;
+  setTimeout(()=>{
+    document.getElementById('pwRing').setAttribute('stroke-dasharray',`${(strScore/100)*circ} ${circ}`);
+    document.getElementById('pwRing').setAttribute('stroke',strCol);
+    document.getElementById('pwRingPct').textContent=strScore+'%';
+    document.getElementById('pwRingPct').style.color=strCol;
+    document.getElementById('pwStrBar').style.width=strScore+'%';
+    document.getElementById('pwStrBar').className='bar-fill '+strBarClass;
+    document.getElementById('pwStrPct').textContent=strScore+'%';
+    document.getElementById('pwStrPct').style.color=strCol;
+    document.getElementById('pwAiBar').style.width=aiPct+'%';
+    document.getElementById('pwAiPct').textContent=aiPct+'%';
+    document.getElementById('pwHumanBar').style.width=humanPct+'%';
+    document.getElementById('pwHumanPct').textContent=humanPct+'%';
+  },200);
+
+  document.getElementById('pwMetrics').innerHTML=[
+    {v:pw.length,l:'LENGTH'},{v:lm.entropy.toFixed(0)+' bits',l:'ENTROPY'},
+    {v:(lm.variety*100).toFixed(0)+'%',l:'CHAR VARIETY'},{v:/[A-Z]/.test(pw)?'✓':'✗',l:'UPPERCASE'},
+    {v:/[0-9]/.test(pw)?'✓':'✗',l:'NUMBERS'},{v:/[!@#$%]/.test(pw)?'✓':'✗',l:'SPECIAL'}
+  ].map(x=>`<div class="mc"><div class="mc-val">${x.v}</div><div class="mc-lbl">${x.l}</div></div>`).join('');
+
+  document.getElementById('pwSuggestions').innerHTML=(r.suggestions||[]).map(s=>
+    `<div class="sug-item">⚠ ${s}</div>`).join('');
+
+  destroyChart('pwChart');
+  charts.pwChart=new Chart(document.getElementById('pwChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Strength','Remaining'],
+      datasets:[{data:[strScore,100-strScore],
+        backgroundColor:[strCol,'rgba(255,255,255,0.04)'],
+        borderColor:'transparent',borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',
+      plugins:{legend:{labels:{color:'#5f7090',font:{family:'Share Tech Mono',size:10}}}}}
+  });
+}
+
+function clearPw(){
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwResult').classList.remove('show');
+  for(let i=0;i<5;i++)document.getElementById('seg'+i).style.background='rgba(255,255,255,0.06)';
+  ['r-len','r-up','r-low','r-num','r-sp','r-dict'].forEach(id=>{document.getElementById(id).className='req-item neu';});
+}
+
+function genPw(){
+  const up=document.getElementById('gUp').checked;
+  const low=document.getElementById('gLow').checked;
+  const num=document.getElementById('gNum').checked;
+  const sp=document.getElementById('gSp').checked;
+  const mem=document.getElementById('gMem').checked;
+  const len=parseInt(document.getElementById('lenRange').value);
+  let cs='';
+  if(up)cs+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if(low)cs+='abcdefghijklmnopqrstuvwxyz';
+  if(num)cs+='0123456789';
+  if(sp)cs+='!@#$%^&*()_+-=[]{}';
+  if(!cs){showToast('⚠ Select at least one option');return;}
+
+  let pw='';
+  if(mem){
+    const ws=['Storm','River','Tiger','Cloud','Eagle','Stone','Flame','Ocean','Forest','Thunder','Crystal','Shadow'];
+    pw=ws[Math.floor(Math.random()*ws.length)]+ws[Math.floor(Math.random()*ws.length)]+Math.floor(Math.random()*9000+1000)+(sp?'!@#$%'[Math.floor(Math.random()*5)]:'');
+  }else{
+    const picks=[];
+    if(up)picks.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random()*26)]);
+    if(low)picks.push('abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random()*26)]);
+    if(num)picks.push('0123456789'[Math.floor(Math.random()*10)]);
+    if(sp)picks.push('!@#$%^&*()'[Math.floor(Math.random()*10)]);
+    for(let i=picks.length;i<len;i++)picks.push(cs[Math.floor(Math.random()*cs.length)]);
+    pw=picks.sort(()=>Math.random()-0.5).join('');
+  }
+
+  const cont=document.getElementById('genOut');
+  const d=document.createElement('div');
+  d.className='gen-pw';
+  d.innerHTML=pw+`<button class="copy-btn" onclick="navigator.clipboard.writeText('${pw}').then(()=>showToast('✓ Copied!'))">COPY</button>`;
+  cont.insertBefore(d,cont.firstChild);
+  if(cont.children.length>5)cont.removeChild(cont.lastChild);
+}
+
+// ═══════════════════════════════════════════════
+//  TAB 3 — IMAGE DETECTION
+// ═══════════════════════════════════════════════
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/'))loadImg(f);else showToast('⚠ Drop an image file');
+});
+
+let imgFile2=null,imgB64=null;
+
+function onImgSelect(e){const f=e.target.files[0];if(f)loadImg(f);}
+
+function loadImg(file){
+  imgFile2=file;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    imgB64=ev.target.result.split(',')[1];
+    const img=document.getElementById('prevImg');
+    img.onload=()=>{
+      document.getElementById('imgPreviewWrap').style.display='block';
+      document.getElementById('imgResult').classList.remove('show');
+      buildImgMeta(file,img);
+      buildNoiseMap(img);
+      showToast('✓ Image loaded — click Analyze');
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function buildImgMeta(f,img){
+  const sz=f.size>1048576?(f.size/1048576).toFixed(2)+' MB':(f.size/1024).toFixed(1)+' KB';
+  document.getElementById('imgInfoChips').innerHTML=[
+    ['FORMAT',f.name.split('.').pop().toUpperCase()],['WIDTH',img.naturalWidth+'px'],
+    ['HEIGHT',img.naturalHeight+'px'],['SIZE',sz],
+    ['PIXELS',(img.naturalWidth*img.naturalHeight).toLocaleString()],
+    ['TYPE',f.type.split('/')[1].toUpperCase()]
+  ].map(([l,v])=>`<div class="ic"><div class="ic-v">${v}</div><div class="ic-l">${l}</div></div>`).join('');
+}
+
+function buildNoiseMap(imgEl){
+  const canvas=document.getElementById('noiseCanvas');
+  const oc=document.getElementById('offCanvas');
+  const W=100,H=Math.round(W*imgEl.naturalHeight/imgEl.naturalWidth);
+  oc.width=W;oc.height=H;
+  const ctx=oc.getContext('2d');ctx.drawImage(imgEl,0,0,W,H);
+  const d=ctx.getImageData(0,0,W,H).data;
+  canvas.width=W;canvas.height=H;
+  const vc=canvas.getContext('2d');
+  const od=vc.createImageData(W,H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const i=(y*W+x)*4;
+    const lap=Math.abs(4*d[i]-d[(y*W+(x-1))*4]-d[(y*W+(x+1))*4]-d[((y-1)*W+x)*4]-d[((y+1)*W+x)*4]);
+    const gx=Math.abs(d[(y*W+(x+1))*4]-d[(y*W+(x-1))*4]);
+    const gy=Math.abs(d[((y+1)*W+x)*4]-d[((y-1)*W+x)*4]);
+    od.data[i]=Math.min(255,lap*2);od.data[i+1]=Math.min(255,(gx+gy)/2);od.data[i+2]=Math.min(255,d[i+2]);od.data[i+3]=255;
+  }
+  vc.putImageData(od,0,0);
+}
+
+function computePixelMetrics(imgEl){
+  const oc=document.getElementById('offCanvas');
+  const W=Math.min(256,imgEl.naturalWidth);
+  const H=Math.round(W*imgEl.naturalHeight/imgEl.naturalWidth);
+  oc.width=W;oc.height=H;
+  const ctx=oc.getContext('2d');ctx.drawImage(imgEl,0,0,W,H);
+  const d=ctx.getImageData(0,0,W,H).data;
+  const N=W*H;
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const std=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length);};
+  const R=[],G=[],B=[],LU=[];
+  for(let i=0;i<d.length;i+=4){R.push(d[i]);G.push(d[i+1]);B.push(d[i+2]);LU.push(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);}
+  const rM=mean(R),gM=mean(G),bM=mean(B);
+  const rS=std(R),gS=std(G),bS=std(B);
+  let noiseSum=0;const nS=[];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const i=(y*W+x)*4;
+    const v=Math.abs(4*d[i]-d[(y*W+(x-1))*4]-d[(y*W+(x+1))*4]-d[((y-1)*W+x)*4]-d[((y+1)*W+x)*4]);
+    noiseSum+=v;nS.push(v);
+  }
+  const avgNoise=noiseSum/N,noiseStd=std(nS.slice(0,4000));
+  let hE=0,sE=0;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const g=(dy,dx)=>{const ii=((y+dy)*W+(x+dx))*4;return 0.299*d[ii]+0.587*d[ii+1]+0.114*d[ii+2];};
+    const gx=-g(-1,-1)+g(-1,1)-2*g(0,-1)+2*g(0,1)-g(1,-1)+g(1,1);
+    const gy=g(-1,-1)+2*g(-1,0)+g(-1,1)-g(1,-1)-2*g(1,0)-g(1,1);
+    const m=Math.sqrt(gx*gx+gy*gy);
+    if(m>80)hE++;else if(m>20)sE++;
+  }
+  const cb=new Set(),cb2=new Set();
+  for(let i=0;i<d.length;i+=4){
+    cb.add((Math.floor(d[i]/16)<<8)|(Math.floor(d[i+1]/16)<<4)|Math.floor(d[i+2]/16));
+    cb2.add((Math.floor(d[i]/32)<<6)|(Math.floor(d[i+1]/32)<<3)|Math.floor(d[i+2]/32));
+  }
+  let flatC=0;
+  for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){
+    const i=(y*W+x)*4;
+    if([(y*W+(x+1))*4,(y*W+(x-1))*4,((y+1)*W+x)*4,((y-1)*W+x)*4].every(ii=>Math.abs(d[i]-d[ii])<10&&Math.abs(d[i+1]-d[ii+1])<10&&Math.abs(d[i+2]-d[ii+2])<10))flatC++;
+  }
+  let gS2=0,gT=0;
+  for(let y=2;y<H-2;y+=3)for(let x=2;x<W-2;x+=3){
+    const a=(y*W+x)*4,b=(y*W+(x+1))*4,c=(y*W+(x+2))*4;
+    if(Math.abs((d[a]-d[b])-(d[b]-d[c]))<3&&Math.abs(d[a]-d[b])<10)gS2++;gT++;
+  }
+  const bH=new Array(32).fill(0);
+  LU.forEach(v=>bH[Math.min(31,Math.floor(v/8))]++);
+  const ent=bH.reduce((e,c)=>{const p=c/N;return p>0?e-p*Math.log2(p):e;},0);
+  let hiF=0,loF=0;
+  for(let by=0;by<H-8;by+=8)for(let bx=0;bx<W-8;bx+=8){
+    const bp=[];
+    for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++){const ii=((by+dy)*W+(bx+dx))*4;bp.push(0.299*d[ii]+0.587*d[ii+1]+0.114*d[ii+2]);}
+    std(bp)>25?hiF++:loF++;
+  }
+  let satSum=0;
+  for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);satSum+=mx>0?(mx-mn)/mx:0;}
+  return{avgNoise:+avgNoise.toFixed(2),noiseStd:+noiseStd.toFixed(2),palette:cb.size,coarse:cb2.size,
+    flatRatio:+(flatC/(N/4)).toFixed(3),hardSoftRatio:+(hE/(sE+1)).toFixed(3),
+    gradSmooth:+(gT>0?gS2/gT:0).toFixed(3),entropy:+ent.toFixed(3),
+    freqRatio:+(hiF/(hiF+loF+1)).toFixed(3),avgSat:+(satSum/N).toFixed(3),
+    rM:+rM.toFixed(1),gM:+gM.toFixed(1),bM:+bM.toFixed(1),rS:+rS.toFixed(1),gS:+gS.toFixed(1),bS:+bS.toFixed(1),
+    bHist:bH,isGIF:imgFile2.type==='image/gif',isPNG:imgFile2.type==='image/png',isJPG:imgFile2.type==='image/jpeg'};
+}
+
+async function analyzeImage(){
+  if(!imgFile2||!imgB64){showToast('⚠ Upload an image first');return;}
+  document.getElementById('imgAnalyzeBtn').disabled=true;
+  const metrics=computePixelMetrics(document.getElementById('prevImg'));
+  const steps=['LOADING PIXEL DATA...','COMPUTING NOISE SPECTRUM...','ANALYZING COLOR CHANNELS...','MEASURING EDGE PATTERNS...','SENDING TO CLAUDE VISION...','CLAUDE EXAMINING IMAGE...','CROSS-VALIDATING SIGNALS...','FINALIZING RESULT...'];
+  showScan(steps[0]);let si=0;
+  const iv=setInterval(()=>{if(si<steps.length){updateScan((si+1)/steps.length*85,steps[si]);si++;}else clearInterval(iv);},300);
+  try{
+    const prompt=`You are an expert forensic image analyst. Carefully examine this image and determine its origin.
+
+Pixel measurements:
+- Laplacian noise: ${metrics.avgNoise} (real photos: 10-60, AI: <8, cartoons: <5)
+- Noise std dev: ${metrics.noiseStd}
+- Color palette (fine): ${metrics.palette}
+- Color palette (coarse): ${metrics.coarse}
+- Flat region ratio: ${(metrics.flatRatio*100).toFixed(1)}% (cartoons >45%, real photos <20%)
+- Hard/soft edge ratio: ${metrics.hardSoftRatio} (cartoons >0.8, real photos <0.3)
+- Gradient smoothness: ${(metrics.gradSmooth*100).toFixed(1)}% (AI images >55%)
+- Brightness entropy: ${metrics.entropy} bits (real: 4.0-5.2)
+- High-freq texture: ${(metrics.freqRatio*100).toFixed(1)}%
+- Avg saturation: ${(metrics.avgSat*100).toFixed(1)}%
+- File type: ${imgFile2.type}
+
+Classify as exactly one:
+- REAL_PHOTO: photo taken by camera of real world
+- AI_GENERATED: created by AI (DALL-E, Midjourney, Stable Diffusion, etc.)
+- ANIMATION: cartoon, anime, animated movie frame, CGI animation
+- AI_ART: AI-generated artwork/digital painting
+
+Look carefully at: textures, face realism, artistic style, lighting, background coherence, whether it looks photographed vs synthesized.
+
+Respond ONLY with valid JSON:
+{
+  "verdict": "REAL_PHOTO",
+  "confidence": 87,
+  "probabilities": {"REAL_PHOTO": 87, "AI_GENERATED": 8, "ANIMATION": 3, "AI_ART": 2},
+  "primary_reason": "One-line reason",
+  "detailed_analysis": "2-3 sentence analysis",
+  "key_signals": [
+    {"signal": "name", "observation": "detail", "indicates": "REAL_PHOTO"},
+    {"signal": "name", "observation": "detail", "indicates": "REAL_PHOTO"},
+    {"signal": "name", "observation": "detail", "indicates": "REAL_PHOTO"},
+    {"signal": "name", "observation": "detail", "indicates": "REAL_PHOTO"}
+  ]
+}`;
+
+    clearInterval(iv);updateScan(88,'CLAUDE VISION ANALYZING...');
+    const result=await callClaude([{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:imgFile2.type,data:imgB64}},
+      {type:'text',text:prompt}
+    ]}]);
+    updateScan(100,'DONE!');await sleep(300);
+    hideScan();
+    displayImgResult(result,metrics);
+    showToast('✓ Image analyzed!');
+  }catch(e){
+    clearInterval(iv);hideScan();console.error(e);
+    displayImgResult(imgFallback(metrics),metrics);
+    showToast('⚡ Pixel analysis complete (offline mode)');
+  }
+  document.getElementById('imgAnalyzeBtn').disabled=false;
+}
+
+function imgFallback(m){
+  let sR=0,sA=0,sN=0,sAA=0;
+  if(m.avgNoise>10&&m.avgNoise<65)sR+=22;else if(m.avgNoise>5)sR+=10;
+  if(m.noiseStd>14)sR+=10;if(m.entropy>3.9&&m.entropy<5.2)sR+=14;
+  if(m.palette>2500)sR+=16;else if(m.palette>1000)sR+=8;
+  if(m.freqRatio>0.28)sR+=10;if(m.flatRatio<0.22)sR+=8;if(m.gradSmooth<0.38)sR+=8;
+  if(m.avgNoise<7)sA+=22;else if(m.avgNoise<12)sA+=11;
+  if(m.gradSmooth>0.55)sA+=20;if(m.palette>800&&m.avgNoise<10)sA+=14;
+  if(m.flatRatio>0.50)sN+=24;else if(m.flatRatio>0.35)sN+=15;
+  if(m.coarse<35)sN+=24;else if(m.coarse<70)sN+=15;
+  if(m.hardSoftRatio>0.85)sN+=18;if(m.avgNoise<5)sN+=12;if(m.isGIF)sN+=18;
+  if(m.gradSmooth>0.42&&m.palette>200&&m.coarse<280)sAA+=16;
+  if(m.avgNoise<8&&m.avgSat>0.14&&m.flatRatio<0.42)sAA+=14;
+  const tot=sR+sA+sN+sAA||1;
+  let pR=Math.round(sR/tot*100),pA=Math.round(sA/tot*100),pN=Math.round(sN/tot*100),pAA=Math.round(sAA/tot*100);
+  const diff=100-(pR+pA+pN+pAA);const mx=Math.max(pR,pA,pN,pAA);
+  if(pR===mx)pR+=diff;else if(pA===mx)pA+=diff;else if(pN===mx)pN+=diff;else pAA+=diff;
+  const cats=[['REAL_PHOTO',pR],['AI_GENERATED',pA],['ANIMATION',pN],['AI_ART',pAA]];
+  cats.sort((a,b)=>b[1]-a[1]);
+  return{verdict:cats[0][0],confidence:cats[0][1],probabilities:{REAL_PHOTO:pR,AI_GENERATED:pA,ANIMATION:pN,AI_ART:pAA},
+    primary_reason:`Pixel analysis: ${cats[0][0].replace('_',' ')}`,
+    detailed_analysis:`Noise: ${m.avgNoise}, palette: ${m.palette}, flat: ${(m.flatRatio*100).toFixed(0)}%`,
+    key_signals:[{signal:'Noise Level',observation:`${m.avgNoise}`,indicates:cats[0][0]},{signal:'Palette',observation:`${m.palette}`,indicates:cats[0][0]}]};
+}
+
+function displayImgResult(r,m){
+  document.getElementById('imgResult').classList.add('show');
+  setTimeout(()=>document.getElementById('imgResult').scrollIntoView({behavior:'smooth',block:'start'}),100);
+
+  const META={
+    REAL_PHOTO:{icon:'📸',label:'REAL PHOTO — CAMERA CAPTURED',cls:'v-human',col:'var(--green)'},
+    AI_GENERATED:{icon:'🤖',label:'AI GENERATED IMAGE',cls:'v-ai',col:'var(--violet)'},
+    ANIMATION:{icon:'🎬',label:'ANIMATION / CARTOON',cls:'v-anim',col:'var(--amber)'},
+    AI_ART:{icon:'🎨',label:'AI ART / DIGITAL ART',cls:'v-aiart',col:'var(--orange)'}
+  };
+  const V=META[r.verdict]||META.REAL_PHOTO;
+  const conf=Math.min(99,Math.max(1,parseInt(r.confidence)||50));
+
+  document.getElementById('imgIcon').textContent=V.icon;
+  const vEl=document.getElementById('imgVerdict');
+  vEl.textContent=V.label;vEl.className='verdict '+V.cls;
+  document.getElementById('imgSub').innerHTML=`<strong>${r.primary_reason}</strong><br><br>${r.detailed_analysis}`;
+
+  const circ=2*Math.PI*42;
+  setTimeout(()=>{
+    document.getElementById('imgRing').setAttribute('stroke-dasharray',`${(conf/100)*circ} ${circ}`);
+    document.getElementById('imgRing').setAttribute('stroke',V.col);
+    document.getElementById('imgRingPct').textContent=conf+'%';
+    document.getElementById('imgRingPct').style.color=V.col;
+  },200);
+
+  const catDefs=[
+    {key:'REAL_PHOTO',label:'📸 REAL PHOTO (CAMERA)',col:'var(--green)',bc:'bf-rp'},
+    {key:'AI_GENERATED',label:'🤖 AI GENERATED IMAGE',col:'var(--violet)',bc:'bf-ag'},
+    {key:'ANIMATION',label:'🎬 ANIMATION / CARTOON',col:'var(--amber)',bc:'bf-an'},
+    {key:'AI_ART',label:'🎨 AI ART / DIGITAL ART',col:'var(--orange)',bc:'bf-aa'}
+  ];
+  const probs=r.probabilities||{};
+  document.getElementById('imgCatBars').innerHTML=catDefs.map(c=>{
+    const pct=Math.max(0,Math.min(100,parseInt(probs[c.key])||0));
+    const isW=c.key===r.verdict;
+    return`<div class="cat-bar-row ${isW?'winner':''}">
+      <div class="cbh">
+        <span class="cbn" style="color:${c.col}">${c.label}${isW?' <span class="win-tag">◈ DETECTED</span>':''}</span>
+        <span class="cbp" style="color:${c.col}">${pct}%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${c.bc}" id="ib_${c.key}"></div></div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>catDefs.forEach(c=>{const el=document.getElementById('ib_'+c.key);if(el)el.style.width=(parseInt(probs[c.key])||0)+'%';}),300);
+
+  document.getElementById('imgPixelStats').innerHTML=[
+    {v:m.avgNoise.toFixed(1),l:'NOISE',col:m.avgNoise>10&&m.avgNoise<65?'var(--green)':m.avgNoise>5?'var(--amber)':'var(--red)'},
+    {v:m.palette.toLocaleString(),l:'PALETTE',col:'var(--cyan)'},
+    {v:m.coarse,l:'COARSE PAL',col:m.coarse>200?'var(--green)':m.coarse>60?'var(--amber)':'var(--red)'},
+    {v:(m.flatRatio*100).toFixed(0)+'%',l:'FLAT RGNS',col:m.flatRatio<0.22?'var(--green)':m.flatRatio<0.45?'var(--amber)':'var(--red)'},
+    {v:(m.gradSmooth*100).toFixed(0)+'%',l:'GRAD SMOOTH',col:m.gradSmooth<0.35?'var(--green)':'var(--red)'},
+    {v:m.hardSoftRatio.toFixed(2),l:'HARD/SOFT',col:m.hardSoftRatio<0.3?'var(--green)':'var(--amber)'},
+    {v:m.entropy.toFixed(2),l:'ENTROPY',col:m.entropy>3.9?'var(--green)':'var(--amber)'},
+    {v:(m.freqRatio*100).toFixed(0)+'%',l:'HI-FREQ',col:m.freqRatio>0.25?'var(--green)':'var(--amber)'}
+  ].map(x=>`<div class="mc"><div class="mc-val" style="color:${x.col}">${x.v}</div><div class="mc-lbl">${x.l}</div></div>`).join('');
+
+  const sigMap={REAL_PHOTO:'sd-real',AI_GENERATED:'sd-ai',ANIMATION:'sd-anim',AI_ART:'sd-anim'};
+  document.getElementById('imgSignals').innerHTML=(r.key_signals||[]).map(s=>
+    `<div class="sig-item"><div class="sig-dot ${sigMap[s.indicates]||'sd-n'}"></div><span class="sig-name">${s.signal}</span><span class="sig-val">${s.observation.length>22?s.observation.substring(0,20)+'…':s.observation}</span></div>`
+  ).join('');
+
+  // Radar
+  destroyChart('imgRadar');
+  charts.imgRadar=new Chart(document.getElementById('imgRadar').getContext('2d'),{
+    type:'radar',
+    data:{labels:['Noise','Palette','Flat%','Smoothness','Entropy','Hi-Freq','Saturation'],
+      datasets:[
+        {label:'Image',data:[Math.min(100,m.avgNoise*1.8),Math.min(100,m.palette/30),m.flatRatio*100,m.gradSmooth*100,m.entropy*20,m.freqRatio*100,m.avgSat*100],
+          borderColor:V.col,backgroundColor:V.col.replace('var(','').replace(')','')+'20'||'rgba(0,229,255,0.1)',pointBackgroundColor:V.col,borderWidth:2},
+        {label:'Real Photo',data:[60,90,10,18,84,60,35],
+          borderColor:'rgba(255,255,255,0.15)',backgroundColor:'transparent',borderDash:[4,4],pointRadius:2}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#5f7090',font:{family:'Share Tech Mono',size:10}}}},
+      scales:{r:{angleLines:{color:'rgba(255,255,255,0.04)'},grid:{color:'rgba(255,255,255,0.04)'},
+        ticks:{color:'#5f7090',backdropColor:'transparent',font:{size:8}},
+        pointLabels:{color:'#8899aa',font:{size:9,family:'Share Tech Mono'}}}}}
+  });
+
+  // Histogram
+  destroyChart('imgHist');
+  charts.imgHist=new Chart(document.getElementById('imgHist').getContext('2d'),{
+    type:'bar',
+    data:{labels:Array.from({length:32},(_,i)=>i*8),
+      datasets:[{label:'Brightness',data:m.bHist,backgroundColor:'rgba(0,229,255,0.4)',borderColor:'rgba(0,229,255,0.8)',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#5f7090',font:{family:'Share Tech Mono',size:10}}}},
+      scales:{y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5f7090',font:{family:'Share Tech Mono',size:9}}},
+              x:{grid:{display:false},ticks:{color:'#5f7090',font:{family:'Share Tech Mono',size:8},maxTicksLimit:8},
+                title:{display:true,text:'Brightness 0→255',color:'#5f7090',font:{family:'Share Tech Mono',size:9}}}}}
+  });
+
+  // Reasoning
+  const riClsMap={REAL_PHOTO:'rt-real',AI_GENERATED:'rt-ai',ANIMATION:'rt-anim',AI_ART:'rt-anim'};
+  const riIconMap={REAL_PHOTO:'📷',AI_GENERATED:'🤖',ANIMATION:'🎬',AI_ART:'🎨'};
+  document.getElementById('imgReasons').innerHTML=
+    `<div style="font-family:'Orbitron',monospace;font-size:0.62rem;letter-spacing:3px;color:var(--cyan);margin-bottom:10px;">◈ AI VISION REASONING</div>`+
+    (r.key_signals||[]).map(s=>
+      `<div class="reason-item">
+        <div class="ri-icon">${riIconMap[s.indicates]||'🔍'}</div>
+        <div>
+          <div class="ri-title ${riClsMap[s.indicates]||'rt-real'}">${s.signal.toUpperCase()}</div>
+          <div class="ri-desc"><strong>${s.observation}</strong> — ${s.indicates.replace('_',' ').toLowerCase()} indicator</div>
+        </div>
+      </div>`
+    ).join('');
+}
+
+function resetImg(){
+  imgFile2=null;imgB64=null;
+  document.getElementById('imgFile').value='';
+  document.getElementById('imgPreviewWrap').style.display='none';
+  document.getElementById('imgResult').classList.remove('show');
+  document.getElementById('prevImg').src='';
+  showToast('✓ Reset complete');
+}
+</script>
+</body>
+</html>
